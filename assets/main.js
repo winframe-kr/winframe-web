@@ -1,7 +1,25 @@
 {
   // 문의 접수 주소: Google Apps Script 웹 앱 URL (설치 후 붙여넣기)
-    const FORM_ENDPOINT = "https://script.google.com/macros/s/AKfycbwLxSGi0viJeBfgevLA__M1Gl7iDzFdIskmpnc9KKeYHDNSK4AFNPaUr4e4P6wNKVwuaQ/exec";
+  const FORM_ENDPOINT = "https://script.google.com/macros/s/AKfycbwLxSGi0viJeBfgevLA__M1Gl7iDzFdIskmpnc9KKeYHDNSK4AFNPaUr4e4P6wNKVwuaQ/exec";
   const MAX_FILES = 3, MAX_BYTES = 15 * 1024 * 1024;
+
+
+  // 첫 화면 이미지 천천히 넘기기
+  const slides = [...document.querySelectorAll(".hero .slide")];
+  const dots = [...document.querySelectorAll(".hero .dots button")];
+  if (slides.length > 1) {
+    let cur = 0, timer = null;
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const show = (i) => {
+      cur = (i + slides.length) % slides.length;
+      slides.forEach((s, k) => s.classList.toggle("is-on", k === cur));
+      dots.forEach((d, k) => d.setAttribute("aria-pressed", k === cur ? "true" : "false"));
+    };
+    const play = () => { clearInterval(timer); timer = setInterval(() => show(cur + 1), still ? 8000 : 6000); };
+    dots.forEach((d, k) => d.addEventListener("click", () => { show(k); play(); }));
+    document.addEventListener("visibilitychange", () => document.hidden ? clearInterval(timer) : play());
+    play();
+  }
 
   // 시공사례 전체/창호/오피스 구분
   const fbtns = document.querySelectorAll(".filter button");
