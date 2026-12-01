@@ -1,6 +1,6 @@
 {
   // 문의 접수 주소: Google Apps Script 웹 앱 URL (설치 후 붙여넣기)
-  const FORM_ENDPOINT = "";
+    const FORM_ENDPOINT = "https://script.google.com/macros/s/AKfycbwLxSGi0viJeBfgevLA__M1Gl7iDzFdIskmpnc9KKeYHDNSK4AFNPaUr4e4P6wNKVwuaQ/exec";
   const MAX_FILES = 3, MAX_BYTES = 15 * 1024 * 1024;
 
   // 시공사례 전체/창호/오피스 구분
