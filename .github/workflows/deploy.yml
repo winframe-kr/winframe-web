@@ -1,0 +1,65 @@
+# 노션 시공사례 반영 + 홈페이지 배포
+# - 매일 09:00, 18:00 (한국시간) 자동 실행
+# - 코드를 올렸을 때, 또는 Actions 화면에서 "Run workflow"를 눌렀을 때도 실행
+name: 홈페이지 갱신
+
+on:
+  schedule:
+    - cron: "0 0,9 * * *"   # UTC 00시·09시 = 한국 09시·18시
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build-deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 노션 시공사례 가져오기
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+        run: |
+          if [ -z "$NOTION_TOKEN" ]; then
+            echo "NOTION_TOKEN 이 없어 시공사례 갱신을 건너뜁니다."
+          else
+            pip install --quiet pillow
+            python scripts/sync_notion.py
+          fi
+
+      - name: 바뀐 내용 저장
+        run: |
+          git config user.name "winframe-bot"
+          git config user.email "info@winframe.co.kr"
+          git add -A
+          git diff --cached --quiet || git commit -m "시공사례 자동 갱신 $(TZ=Asia/Seoul date +%y%m%d-%H%M)"
+          git push || true
+
+      - name: 배포 파일 모으기
+        run: |
+          mkdir -p _site works
+          cp -r index.html window.html office.html assets works CNAME robots.txt sitemap.xml _site/
+          touch _site/.nojekyll
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v4
