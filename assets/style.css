@@ -326,3 +326,36 @@ h3{font-weight:500}
 .form .btn{height:52px;margin-top:4px;letter-spacing:.04em}
 @media (max-width:600px){.fl{flex-wrap:wrap}.fl em{flex-basis:100%;margin:2px 0 0;padding:0;white-space:normal}}
 .form-msg:empty{display:none}
+
+/* 10차: 개폐 방식 · 하부 씰 · 제작 범위 펼침 */
+.opening{margin:18px 0 0;border-top:1px solid var(--ink)}
+.opening>div{display:grid;grid-template-columns:7.5em minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);align-items:baseline;padding:12px 0;border-bottom:1px solid var(--hair)}
+.opening dt{font-size:12px;letter-spacing:.2em;color:var(--ink);font-weight:500}
+.opening dd{margin:0;font-size:12.5px;letter-spacing:.06em;line-height:1.4}
+.opening dd span{display:block;font-size:12px;letter-spacing:0;color:var(--sub);margin-top:2px}
+.opening+.spec{border-top:0;margin-top:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips b{font-weight:400;font-size:12px;letter-spacing:.06em;border:1px solid var(--line);padding:2px 10px;background:#fff}
+.prod-desc .more{margin-top:24px}
+.more summary span{margin-left:8px;font-size:13px;font-weight:400;color:var(--sub)}
+.more summary{justify-content:flex-start}
+.more summary::after{margin-left:auto}
+.spec.size{margin-top:0}
+.spec.size th,.spec.size td{width:auto;padding-right:12px;white-space:nowrap}
+.spec.size td:first-child{letter-spacing:.12em;font-size:12px}
+.spec.size td:nth-child(2){letter-spacing:.04em;font-size:13px}
+@media (max-width:600px){
+  .opening>div{grid-template-columns:3.5em minmax(0,1fr) minmax(0,1fr)}
+  .opening>div dd:nth-of-type(3){grid-column:2}
+  .spec.size{font-size:13px}
+  .spec.size th,.spec.size td{white-space:normal}
+}
+.pair-in{margin-top:28px;gap:12px}
+.pair-in img{aspect-ratio:1/1;background:#fff}
+@media (max-width:600px){.pair-in{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.swatch{list-style:none;margin:28px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.swatch img{width:100%;aspect-ratio:1/1;object-fit:cover;background:#fff}
+.swatch span{display:block;margin-top:8px;font-size:12px;color:var(--sub);text-align:right}
+.profile{margin:24px 0 0;background:#fff}
+.profile img{width:100%;aspect-ratio:3/2;object-fit:contain;mix-blend-mode:multiply}
+@media (max-width:600px){.swatch{grid-template-columns:repeat(2,minmax(0,1fr))}}
