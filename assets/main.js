@@ -1,0 +1,75 @@
+{
+  // 문의 접수 주소: Google Apps Script 웹 앱 URL (설치 후 붙여넣기)
+  const FORM_ENDPOINT = "";
+  const MAX_FILES = 3, MAX_BYTES = 15 * 1024 * 1024;
+
+  // 시공사례 전체/창호/오피스 구분
+  const fbtns = document.querySelectorAll(".filter button");
+  for (const b of fbtns) {
+    b.addEventListener("click", () => {
+      for (const x of fbtns) x.setAttribute("aria-pressed", x === b ? "true" : "false");
+      for (const w of document.querySelectorAll(".work")) {
+        w.hidden = b.dataset.f !== "all" && w.dataset.cat !== b.dataset.f;
+      }
+    });
+  }
+
+  const form = document.getElementById("inquiry");
+  const msg = document.getElementById("formMsg");
+  if (form) {
+    const say = (text, kind) => { msg.textContent = text; msg.className = "form-msg " + (kind || ""); };
+    const toBase64 = (file) => new Promise((ok, fail) => {
+      const r = new FileReader();
+      r.onload = () => ok(String(r.result).split(",")[1] || "");
+      r.onerror = fail;
+      r.readAsDataURL(file);
+    });
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      let bad = null;
+      for (const el of form.querySelectorAll("[required]")) {
+        const ok = el.type === "checkbox" ? el.checked : el.value.trim() !== "" && el.checkValidity();
+        el.setAttribute("aria-invalid", ok ? "false" : "true");
+        if (!ok && !bad) bad = el;
+      }
+      if (bad) { say("필수 항목(*)을 확인해 주세요.", "err"); bad.focus(); return; }
+      if (form.website.value) return; // 스팸 차단용 숨은 칸
+
+      const files = [...(form.files.files || [])];
+      const total = files.reduce((n, f) => n + f.size, 0);
+      if (files.length > MAX_FILES || total > MAX_BYTES) {
+        say("첨부는 최대 3개, 합계 15MB까지 가능합니다. 큰 파일은 info@winframe.co.kr 로 보내주세요.", "err");
+        return;
+      }
+      if (!FORM_ENDPOINT) {
+        say("온라인 접수 준비 중입니다. 010-5536-1478 또는 info@winframe.co.kr 로 연락 주세요.", "err");
+        return;
+      }
+
+      const btn = form.querySelector("button[type=submit]");
+      btn.disabled = true;
+      say(files.length ? "파일을 올리는 중입니다…" : "보내는 중입니다…");
+      try {
+        const data = new URLSearchParams();
+        for (const [k, v] of new FormData(form)) if (typeof v === "string") data.append(k, v);
+        data.set("page", location.href);
+        data.set("fileCount", String(files.length));
+        for (let i = 0; i < files.length; i++) {
+          data.set(`file${i}_name`, files[i].name);
+          data.set(`file${i}_type`, files[i].type || "application/octet-stream");
+          data.set(`file${i}_data`, await toBase64(files[i]));
+        }
+        const res = await fetch(FORM_ENDPOINT, { method: "POST", body: data });
+        const out = await res.json();
+        if (!out.ok) throw new Error(out.error || "fail");
+        form.reset();
+        say("문의가 접수되었습니다. 확인 후 연락드리겠습니다.", "ok");
+      } catch (err) {
+        say("접수 중 문제가 생겼습니다. 010-5536-1478 또는 info@winframe.co.kr 로 연락 주세요.", "err");
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  }
+}
