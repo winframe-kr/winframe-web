@@ -359,3 +359,6 @@ h3{font-weight:500}
 .profile{margin:24px 0 0;background:#fff}
 .profile img{width:100%;aspect-ratio:3/2;object-fit:contain;mix-blend-mode:multiply}
 @media (max-width:600px){.swatch{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* 11차: 영문 제목 메인, 한글은 위 작은 글씨 */
+.prod-title h2.en{letter-spacing:.06em;font-weight:400;font-size:clamp(26px,3vw,36px)}
+.prod-title .kicker{letter-spacing:.08em;font-size:12.5px;color:#4A4A4A}
