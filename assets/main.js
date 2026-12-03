@@ -61,7 +61,7 @@
         return;
       }
       if (!FORM_ENDPOINT) {
-        say("온라인 접수 준비 중입니다. 010-5536-1478 또는 info@winframe.co.kr 로 연락 주세요.", "err");
+        say("온라인 접수 준비 중입니다. 010-2188-5536 또는 info@winframe.co.kr 로 연락 주세요.", "err");
         return;
       }
 
@@ -84,7 +84,7 @@
         form.reset();
         say("문의가 접수되었습니다. 확인 후 연락드리겠습니다.", "ok");
       } catch (err) {
-        say("접수 중 문제가 생겼습니다. 010-5536-1478 또는 info@winframe.co.kr 로 연락 주세요.", "err");
+        say("접수 중 문제가 생겼습니다. 010-2188-5536 또는 info@winframe.co.kr 로 연락 주세요.", "err");
       } finally {
         btn.disabled = false;
       }
