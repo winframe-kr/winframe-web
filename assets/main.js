@@ -33,26 +33,43 @@
   }
 
 
-  // 시공사례 사진 6초마다 자동 넘김 (밀어서 보기 유지)
+  // 시공사례 사진: 6초 자동 넘김 + 밀어서 보기 + 이전/다음 버튼(마우스) + 점 표시
   {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     for (const box of document.querySelectorAll(".work-imgs")) {
       const imgs = box.querySelectorAll("img");
-      if (imgs.length < 2 || reduce) continue;
+      if (imgs.length < 2) continue;
+      const wrap = document.createElement("div");
+      wrap.className = "work-slider";
+      box.parentNode.insertBefore(wrap, box);
+      wrap.appendChild(box);
+      const mk = (cls, label, txt) => { const b = document.createElement("button"); b.type = "button"; b.className = "work-nav " + cls; b.setAttribute("aria-label", label); b.textContent = txt; return b; };
+      const prev = mk("prev", "이전 사진", "‹"), nextBtn = mk("next", "다음 사진", "›");
+      const dots = document.createElement("div"); dots.className = "work-dots"; dots.setAttribute("aria-hidden", "true");
+      imgs.forEach(() => dots.appendChild(document.createElement("i")));
+      wrap.append(prev, nextBtn, dots);
+      const step = () => box.clientWidth + 6;
+      const idx = () => Math.min(imgs.length - 1, Math.max(0, Math.round(box.scrollLeft / step())));
+      const go = (i) => box.scrollTo({ left: ((i + imgs.length) % imgs.length) * step(), behavior: "smooth" });
+      const mark = () => [...dots.children].forEach((d, k) => d.classList.toggle("on", k === idx()));
+      box.addEventListener("scroll", mark, { passive: true });
+      prev.addEventListener("click", () => go(idx() - 1));
+      nextBtn.addEventListener("click", () => go(idx() + 1));
+      box.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowLeft") { e.preventDefault(); go(idx() - 1); }
+        if (e.key === "ArrowRight") { e.preventDefault(); go(idx() + 1); }
+      });
+      mark();
+      if (reduce) continue;
       let timer = null, paused = false;
-      const next = () => {
-        if (paused || document.hidden) return;
-        const w = box.clientWidth + 6;
-        const i = Math.round(box.scrollLeft / w);
-        box.scrollTo({ left: ((i + 1) % imgs.length) * w, behavior: "smooth" });
-      };
-      const start = () => { clearInterval(timer); timer = setInterval(next, 6000); };
+      const tick = () => { if (!paused && !document.hidden) go(idx() + 1); };
+      const start = () => { clearInterval(timer); timer = setInterval(tick, 6000); };
       const hold = () => { paused = true; clearInterval(timer); };
       const release = () => { paused = false; start(); };
-      box.addEventListener("mouseenter", hold);
-      box.addEventListener("mouseleave", release);
-      box.addEventListener("focusin", hold);
-      box.addEventListener("focusout", release);
+      wrap.addEventListener("mouseenter", hold);
+      wrap.addEventListener("mouseleave", release);
+      wrap.addEventListener("focusin", hold);
+      wrap.addEventListener("focusout", release);
       box.addEventListener("touchstart", hold, { passive: true });
       box.addEventListener("touchend", () => setTimeout(release, 4000), { passive: true });
       start();

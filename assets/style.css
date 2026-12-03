@@ -391,3 +391,14 @@ h3{font-weight:500}
 .works-section .filter{margin-bottom:24px}
 .work-imgs{scrollbar-width:none}
 .work-imgs::-webkit-scrollbar{display:none}
+
+/* 15차: 시공사례 사진 이전/다음 버튼 (마우스 사용자용) */
+.work-slider{position:relative;margin:0 0 14px}
+.work-slider .work-imgs{margin:0}
+.work-nav{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:40px;border:0;border-radius:50%;background:rgba(255,255,255,.9);color:var(--ink);font-size:20px;line-height:1;cursor:pointer;opacity:0;transition:opacity .2s;display:flex;align-items:center;justify-content:center}
+.work-nav.prev{left:10px}.work-nav.next{right:10px}
+.work-slider:hover .work-nav,.work-nav:focus-visible{opacity:1}
+.work-dots{position:absolute;left:0;right:0;bottom:10px;display:flex;justify-content:center;gap:6px;pointer-events:none}
+.work-dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.55)}
+.work-dots i.on{background:#fff}
+@media (hover:none){.work-nav{display:none}}
