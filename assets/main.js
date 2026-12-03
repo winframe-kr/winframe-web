@@ -32,6 +32,33 @@
     });
   }
 
+
+  // 시공사례 사진 6초마다 자동 넘김 (밀어서 보기 유지)
+  {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    for (const box of document.querySelectorAll(".work-imgs")) {
+      const imgs = box.querySelectorAll("img");
+      if (imgs.length < 2 || reduce) continue;
+      let timer = null, paused = false;
+      const next = () => {
+        if (paused || document.hidden) return;
+        const w = box.clientWidth + 6;
+        const i = Math.round(box.scrollLeft / w);
+        box.scrollTo({ left: ((i + 1) % imgs.length) * w, behavior: "smooth" });
+      };
+      const start = () => { clearInterval(timer); timer = setInterval(next, 6000); };
+      const hold = () => { paused = true; clearInterval(timer); };
+      const release = () => { paused = false; start(); };
+      box.addEventListener("mouseenter", hold);
+      box.addEventListener("mouseleave", release);
+      box.addEventListener("focusin", hold);
+      box.addEventListener("focusout", release);
+      box.addEventListener("touchstart", hold, { passive: true });
+      box.addEventListener("touchend", () => setTimeout(release, 4000), { passive: true });
+      start();
+    }
+  }
+
   const form = document.getElementById("inquiry");
   const msg = document.getElementById("formMsg");
   if (form) {

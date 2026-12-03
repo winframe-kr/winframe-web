@@ -386,3 +386,8 @@ h3{font-weight:500}
 .cta-band .two{align-items:center}
 .cta-act{display:flex;justify-content:flex-end}
 @media(max-width:760px){.cta-act{justify-content:flex-start}}
+
+/* 14차 시공사례 페이지 */
+.works-section .filter{margin-bottom:24px}
+.work-imgs{scrollbar-width:none}
+.work-imgs::-webkit-scrollbar{display:none}
