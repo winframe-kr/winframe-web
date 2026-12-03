@@ -23,7 +23,7 @@ import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # 페이지별 시공사례 자리: (파일, 표시 이름, 보여줄 구분)
-TARGETS = [("works.html", "ALL", None), ("window.html", "WINDOW", "window"), ("office.html", "OFFICE", "office")]
+TARGETS = [("works.html", "ALL", None)]
 OFFICE_PRODUCTS = {"오피스 파티션", "사일런트 부스"}
 WORKS_DIR = os.path.join(ROOT, "works")
 DB_ID = "4268342b64be8140b91edcb7a32e0b85"  # 🌐 홈페이지 게시
