@@ -7,7 +7,7 @@ TYPE   : Noto Sans KR → 맑은 고딕 대체, 4단계 크기
 */
 :root{
   color-scheme:light;
-  --ink:#1A1A1A; --sub:#7F7F7F; --line:#D9D9D9; --hair:#E6E6E6; --fill:#F4F4F4; --bg:#FFFFFF;
+  --ink:#1A1A1A; --sub:#6B6B6B; --line:#D9D9D9; --hair:#E6E6E6; --fill:#F4F4F4; --bg:#FFFFFF;
   --max:1200px;
 }
 *{box-sizing:border-box;min-width:0}
@@ -402,3 +402,20 @@ h3{font-weight:500}
 .work-dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.55)}
 .work-dots i.on{background:#fff}
 @media (hover:none){.work-nav{display:none}}
+
+/* 16차: 읽기 쉬운 보조색, 로고 부제, 사례 1건일 때 큰 카드 */
+.logo-sub{font-size:10px}
+.foot-src{color:#767676}
+.works:has(> .work:only-child){display:block}
+@media (min-width:761px){
+  .works > .work:only-child{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);column-gap:clamp(28px,4vw,56px);align-content:center;padding-top:28px}
+  .works > .work:only-child > .work-slider,.works > .work:only-child > .work-imgs{grid-column:1;grid-row:1 / span 8;margin:0}
+  .works > .work:only-child > :not(.work-slider):not(.work-imgs){grid-column:2}
+  .works > .work:only-child .work-tag{justify-self:start;align-self:end}
+  .works > .work:only-child h3{font-size:26px;margin-bottom:10px}
+  .works > .work:only-child p{font-size:16px}
+}
+@media (max-width:520px){
+  .nav{gap:0 13px;font-size:13px;letter-spacing:0;width:100%;justify-content:space-between}
+  .nav a{padding:8px 0}
+}
