@@ -5,7 +5,7 @@ name: 홈페이지 갱신
 
 on:
   schedule:
-    - cron: "0 0,9 * * *"   # UTC 00시·09시 = 한국 09시·18시
+    - cron: "0 0,9 * * *" # UTC 00시·09시 = 한국 09시·18시
   push:
     branches: [main]
   workflow_dispatch:
@@ -54,7 +54,7 @@ jobs:
       - name: 배포 파일 모으기
         run: |
           mkdir -p _site works
-          cp -r index.html window.html office.html privacy.html assets works CNAME robots.txt sitemap.xml _site/
+          cp -r index.html window.html office.html contact.html privacy.html assets works CNAME robots.txt sitemap.xml _site/
           touch _site/.nojekyll
 
       - uses: actions/configure-pages@v5
