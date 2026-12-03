@@ -1,7 +1,7 @@
 """
 노션 '🌐 홈페이지 게시' DB → 홈페이지 시공사례 자동 반영
 
-- '게시 승인'이 체크된 건만 index.html(전체)·window.html(창호)·office.html(오피스)의 WORKS 자리에 넣는다.
+- '게시 승인'이 체크된 건만 works.html(전체)·window.html(창호)·office.html(오피스)의 WORKS 자리에 넣는다.
   적용 제품에 '오피스 파티션'(또는 '사일런트 부스')이 있으면 오피스, 아니면 창호로 나눈다.
 - 사진은 내려받아 works/ 폴더에 1600px JPEG로 줄여 저장한다 (노션 파일 주소는 1시간 뒤 만료되므로).
 - 반영된 건은 노션에서 '게시 상태 = 게시완료', '게시일'(비어 있으면 오늘)로 표시한다.
@@ -23,7 +23,7 @@ import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # 페이지별 시공사례 자리: (파일, 표시 이름, 보여줄 구분)
-TARGETS = [("index.html", "ALL", None), ("window.html", "WINDOW", "window"), ("office.html", "OFFICE", "office")]
+TARGETS = [("works.html", "ALL", None), ("window.html", "WINDOW", "window"), ("office.html", "OFFICE", "office")]
 OFFICE_PRODUCTS = {"오피스 파티션", "사일런트 부스"}
 WORKS_DIR = os.path.join(ROOT, "works")
 DB_ID = "4268342b64be8140b91edcb7a32e0b85"  # 🌐 홈페이지 게시
@@ -188,7 +188,7 @@ def main():
     # 시공사례가 하나도 없으면 메뉴의 '시공사례' 링크 숨김
     state = os.path.join(ROOT, "assets", "works-state.css")
     css = "/* 자동 생성 파일 (scripts/sync_notion.py) — 시공사례가 없으면 메뉴의 시공사례 링크를 숨김 */\n"
-    css += "" if shown else ".nav-works{display:none}\n"
+    css += "" if shown else ".nav-works,.works-link{display:none}\n"
     old = open(state, encoding="utf-8").read() if os.path.exists(state) else None
     if old != css:
         with open(state, "w", encoding="utf-8") as f:
