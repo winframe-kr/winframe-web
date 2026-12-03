@@ -419,3 +419,10 @@ h3{font-weight:500}
   .nav{gap:0 13px;font-size:13px;letter-spacing:0;width:100%;justify-content:space-between}
   .nav a{padding:8px 0}
 }
+
+/* 17차: 하단 바 3칸 (전화 · 카톡 · 견적) */
+@media (max-width:760px){
+  .mbar{grid-template-columns:1fr 1fr 1fr}
+  .mbar a+a{background:#fff;color:var(--ink);border-left:1px solid var(--hair)}
+  .mbar a:last-child{background:var(--ink);color:#fff}
+}
