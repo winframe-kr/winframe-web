@@ -435,3 +435,7 @@ h3{font-weight:500}
 @media (max-width:520px){.logo-img{height:36px}}
 /* 19차(261209): 상단 로고·메뉴 시작선을 본문(.wrap 1200px)과 일치 — 여백을 1200 밖으로 */
 .top-in{box-sizing:content-box}
+/* 첫 화면 큰 글씨·슬라이드 점도 같은 기준선으로 (위 284·285행의 옛 기준 대체) */
+.hero-copy{left:max(4vw,16px,(100% - 1200px)/2)}
+.dots{right:max(4vw,16px,(100% - 1200px)/2)}
+@media (max-width:600px){.dots{left:max(4vw,16px);right:auto}}
