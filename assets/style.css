@@ -426,3 +426,10 @@ h3{font-weight:500}
   .mbar a+a{background:#fff;color:var(--ink);border-left:1px solid var(--hair)}
   .mbar a:last-child{background:var(--ink);color:#fff}
 }
+
+/* 18차(261209): 화면용 로고 — 심볼+WINFRAME 한 세트(명함 최종본 기준, #36424C · 유리면 #93A7B4) */
+.logo{flex-direction:row;align-items:center;line-height:0}
+.logo-img{display:block;height:40px;width:auto}
+.foot-logo{margin:0 0 12px!important;line-height:0}
+.foot-logo img{display:block;height:32px;width:auto}
+@media (max-width:520px){.logo-img{height:36px}}
