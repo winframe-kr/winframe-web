@@ -433,3 +433,5 @@ h3{font-weight:500}
 .foot-logo{margin:0 0 12px!important;line-height:0}
 .foot-logo img{display:block;height:32px;width:auto}
 @media (max-width:520px){.logo-img{height:36px}}
+/* 19차(261209): 상단 로고·메뉴 시작선을 본문(.wrap 1200px)과 일치 — 여백을 1200 밖으로 */
+.top-in{box-sizing:content-box}
