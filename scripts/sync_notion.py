@@ -1,12 +1,14 @@
 """
-노션 '🌐 홈페이지 게시' DB → 홈페이지 시공사례 자동 반영
+노션 '🌐 홈페이지 게시' DB → 홈페이지 사례 자동 반영
 
 - '게시 승인'이 체크된 건만 works.html(전체)·window.html(창호)·office.html(오피스)의 WORKS 자리에 넣는다.
   적용 제품에 '오피스 파티션'(또는 '사일런트 부스')이 있으면 오피스, 아니면 창호로 나눈다.
 - 사진은 내려받아 works/ 폴더에 1600px JPEG로 줄여 저장한다 (노션 파일 주소는 1시간 뒤 만료되므로).
 - 반영된 건은 노션에서 '게시 상태 = 게시완료', '게시일'(비어 있으면 오늘)로 표시한다.
 - 승인이 해제된 건은 다음 실행 때 홈페이지에서 빠지고, 노션 상태가 '게시대기'로 돌아간다.
-- 게시된 시공사례가 없으면 시공사례 구역과 메뉴 링크를 자동으로 숨긴다.
+- 게시된 사례가 없으면 사례 구역과 메뉴 링크를 자동으로 숨긴다.
+- '구분'(대표 담당 (당시 위드지스) / 공급 윈프레임)과 '추가 표기'(예: 설계 GDGG 건축사사무소)는
+  제목 아래 작은 줄로 '구분 · 추가 표기' 형태로 보여 준다 (재직 중 현장을 윈프레임 실적처럼 보이지 않게).
 
 환경변수: NOTION_TOKEN (노션 내부 통합 키)
 시험 실행: python scripts/sync_notion.py --sample sample.json   (노션 없이 HTML만 생성)
@@ -22,7 +24,7 @@ import sys
 import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-# 페이지별 시공사례 자리: (파일, 표시 이름, 보여줄 구분)
+# 페이지별 사례 자리: (파일, 표시 이름, 보여줄 구분)
 TARGETS = [("works.html", "ALL", None)]
 OFFICE_PRODUCTS = {"오피스 파티션", "사일런트 부스"}
 WORKS_DIR = os.path.join(ROOT, "works")
@@ -30,7 +32,7 @@ DB_ID = "4268342b64be8140b91edcb7a32e0b85"  # 🌐 홈페이지 게시
 API = "https://api.notion.com/v1"
 NOTION_VERSION = "2022-06-28"
 KST = dt.timezone(dt.timedelta(hours=9))
-EMPTY = '<p class="empty">시공사례를 준비하고 있습니다.</p>'
+EMPTY = '<p class="empty">사례를 준비하고 있습니다.</p>'
 
 
 def notion(method, path, body=None):
@@ -68,6 +70,8 @@ def read_page(p):
         "region": plain(pr.get("지역")),
         "glass": plain(pr.get("유리 사양")),
         "intro": plain(pr.get("소개 문구")),
+        "kind": ((pr.get("구분") or {}).get("select") or {}).get("name", ""),
+        "note": plain(pr.get("추가 표기")),
         "products": [o["name"] for o in (pr.get("적용 제품") or {}).get("multi_select", [])],
         "date": date.get("start") or "",
         "status": ((pr.get("게시 상태") or {}).get("select") or {}).get("name", ""),
@@ -127,6 +131,7 @@ def render(items, show_tag=False):
         else:
             fig = ""
         meta = " · ".join(x for x in [it["region"], ", ".join(it["products"])] if x)
+        credit = " · ".join(x for x in [it.get("kind", ""), it.get("note", "")] if x)
         cat = it.get("cat") or category(it["products"])
         tag = f'<span class="work-tag">{"오피스" if cat == "office" else "창호"}</span>' if show_tag else ""
         cards.append(
@@ -134,6 +139,7 @@ def render(items, show_tag=False):
             + fig
             + tag
             + f"<h3>{e(it['title'])}</h3>"
+            + (f'<p class="work-credit">{e(credit)}</p>' if credit else "")
             + (f'<p class="work-meta">{e(meta)}</p>' if meta else "")
             + (f'<p class="work-glass">유리 {e(it["glass"])}</p>' if it["glass"] else "")
             + (f"<p>{e(it['intro'])}</p>" if it["intro"] else "")
@@ -185,9 +191,9 @@ def main():
         items = [p for p in shown if cat is None or p["cat"] == cat]
         changed |= write_page(fname, key, render(items, show_tag=cat is None))
 
-    # 시공사례가 하나도 없으면 메뉴의 '시공사례' 링크 숨김
+    # 사례가 하나도 없으면 메뉴의 '사례' 링크 숨김
     state = os.path.join(ROOT, "assets", "works-state.css")
-    css = "/* 자동 생성 파일 (scripts/sync_notion.py) — 시공사례가 없으면 메뉴의 시공사례 링크를 숨김 */\n"
+    css = "/* 자동 생성 파일 (scripts/sync_notion.py) — 사례가 없으면 메뉴의 사례 링크를 숨김 */\n"
     css += "" if shown else ".nav-works,.works-link{display:none}\n"
     old = open(state, encoding="utf-8").read() if os.path.exists(state) else None
     if old != css:
@@ -203,7 +209,7 @@ def main():
 
     with open(os.path.join(WORKS_DIR, "works.json"), "w", encoding="utf-8") as f:
         json.dump(
-            [{k: p[k] for k in ("id", "title", "cat", "region", "products", "glass", "intro", "date", "photo_files")} for p in shown],
+            [{k: p[k] for k in ("id", "title", "cat", "kind", "note", "region", "products", "glass", "intro", "date", "photo_files")} for p in shown],
             f, ensure_ascii=False, indent=1,
         )
 

@@ -439,3 +439,6 @@ h3{font-weight:500}
 .hero-copy{left:max(4vw,16px,(100% - 1200px)/2)}
 .dots{right:max(4vw,16px,(100% - 1200px)/2)}
 @media (max-width:600px){.dots{left:max(4vw,16px);right:auto}}
+/* 20차(261216): 사례 카드 구분 표기 — 대표 담당 (당시 위드지스) / 공급 윈프레임 · 설계 */
+.work-credit{font-size:13px;color:var(--sub);letter-spacing:.02em;margin:-2px 0 10px}
+.works > .work:only-child .work-credit{font-size:14px}
