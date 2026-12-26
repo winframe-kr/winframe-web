@@ -24,6 +24,8 @@
   // 시공사례 전체/창호/오피스 구분
   const fbtns = document.querySelectorAll(".filter button");
   for (const b of fbtns) {
+    // 보여줄 사례가 없는 구분 버튼은 숨김 (사례가 생기면 자동으로 다시 보임)
+    b.hidden = b.dataset.f !== "all" && !document.querySelector(`.work[data-cat="${b.dataset.f}"]`);
     b.addEventListener("click", () => {
       for (const x of fbtns) x.setAttribute("aria-pressed", x === b ? "true" : "false");
       for (const w of document.querySelectorAll(".work")) {
